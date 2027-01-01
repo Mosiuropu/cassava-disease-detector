@@ -121,19 +121,29 @@ def build_class_index(raw_dir: Path):
         df = pd.read_csv(csv_path)
         image_col = "image_id" if "image_id" in df.columns else df.columns[0]
         label_col = "label" if "label" in df.columns else df.columns[1]
+        # Build a map of filename -> path for all images under raw_dir
+        image_map = {}
+        for img_path in raw_dir.rglob("*.jpg"):
+            image_map[img_path.name] = img_path
+        for img_path in raw_dir.rglob("*.jpeg"):
+            image_map[img_path.name] = img_path
+        for img_path in raw_dir.rglob("*.png"):
+            image_map[img_path.name] = img_path
+        print(f"  Found {len(image_map)} images under {raw_dir}")
         for images_dir in images_dirs:
             if images_dir.exists():
                 for _, row in df.iterrows():
-                    img = images_dir / str(row[image_col])
-                    if not img.suffix:
-                        img = img.with_suffix(".jpg")
-                    if img.exists():
-                        class_files[KAGGLE_LABEL_MAP[int(row[label_col])]].append(img)
+                    name = str(row[image_col])
+                    if not Path(name).suffix:
+                        name = name + ".jpg"
+                    if name in image_map:
+                        class_files[KAGGLE_LABEL_MAP[int(row[label_col])]].append(image_map[name])
                 break
         total = sum(len(v) for v in class_files.values())
         if total == 0:
             raise SystemExit(
-                f"Found {csv_path} but no images. Check the train_images folder."
+                f"Found {csv_path} but no images. Check the train_images folder. "
+                f"Images found: {len(image_map)}"
             )
         return class_files
 

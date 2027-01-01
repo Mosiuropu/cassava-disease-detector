@@ -38,12 +38,6 @@ def download_huggingface(out_dir: Path) -> Path:
         repo_id=HF_REPO_ID,
         repo_type="dataset",
         local_dir=str(out_dir),
-        allow_patterns=[
-            "train.csv",
-            "label_num_to_disease_map.json",
-            "train_images/**",
-            "test_images/**",
-        ],
     )
 
     print(f"Done. Files are in: {path}")

@@ -129,6 +129,7 @@ class Trainer:
         class_weights=None,
         test_loader: DataLoader = None,
         config: dict = None,
+        use_amp: bool = True,
     ):
         if device == "auto":
             self.device = torch.device(
@@ -166,6 +167,14 @@ class Trainer:
         self.learning_rate = learning_rate
         self.scheduler = None
 
+        # Mixed precision (float16) speeds up GPU training about 3x
+        self.use_amp = use_amp and self.device.type == "cuda"
+        if self.use_amp:
+            self.scaler = torch.amp.GradScaler("cuda")
+            print("   AMP: on (float16)")
+        else:
+            self.scaler = None
+
         self.history = {
             "train_loss": [], "val_loss": [],
             "train_acc": [], "val_acc": [],
@@ -179,14 +188,24 @@ class Trainer:
         self.model.train()
         running_loss, correct, total = 0.0, 0, 0
         for images, labels in self.train_loader:
-            images = images.to(self.device)
-            labels = labels.to(self.device)
-            self.optimizer.zero_grad()
-            outputs = self.model(images)
-            loss = self.criterion(outputs, labels)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
-            self.optimizer.step()
+            images = images.to(self.device, non_blocking=True)
+            labels = labels.to(self.device, non_blocking=True)
+            self.optimizer.zero_grad(set_to_none=True)
+            if self.use_amp:
+                with torch.autocast(device_type="cuda", dtype=torch.float16):
+                    outputs = self.model(images)
+                    loss = self.criterion(outputs, labels)
+                self.scaler.scale(loss).backward()
+                self.scaler.unscale_(self.optimizer)
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
+                self.scaler.step(self.optimizer)
+                self.scaler.update()
+            else:
+                outputs = self.model(images)
+                loss = self.criterion(outputs, labels)
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
+                self.optimizer.step()
             running_loss += loss.item() * images.size(0)
             _, predicted = outputs.max(1)
             total += labels.size(0)
@@ -472,6 +491,8 @@ def main():
     parser.add_argument("--dropout", type=float, default=0.3)
     parser.add_argument("--no_class_weights", action="store_true",
                         help="Disable inverse-frequency class weights")
+    parser.add_argument("--no_amp", action="store_true",
+                        help="Disable mixed-precision training")
     parser.add_argument("--save_dir", type=str, default="models")
     parser.add_argument("--results_dir", type=str, default="results")
     parser.add_argument("--device", type=str, default="auto")
@@ -509,6 +530,7 @@ def main():
         device=args.device,
         test_loader=test_loader,
         class_weights=None if args.no_class_weights else weights,
+        use_amp=not args.no_amp,
         config={
             "model_name": args.model,
             "num_classes": len(class_names),

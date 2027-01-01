@@ -1,0 +1,28 @@
+# Cassava Disease Detector - Dependencies
+# Core ML (install torch from pytorch.org for GPU/CPU wheels you need)
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Data download
+huggingface_hub>=0.26.0
+pandas>=2.0.0
+
+# Image processing
+Pillow>=9.0.0
+albumentations>=2.0,<3
+opencv-python-headless>=4.8.0
+
+# Split and metrics
+scikit-learn>=1.3.0
+numpy>=1.24.0
+
+# Web app
+gradio>=6.0
+matplotlib>=3.7.0
+
+# Utilities
+tqdm>=4.65.0
+pyyaml>=6.0
+
+# Tests
+pytest>=7.0.0

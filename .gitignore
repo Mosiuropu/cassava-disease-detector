@@ -1,0 +1,33 @@
+# Data
+data/
+*_images/
+*.zip
+
+# Model weights (large)
+models/
+*.pth
+*.pt
+*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Test and build artifacts
+.pytest_cache/
+results/
+_site/
+dist/
+build/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

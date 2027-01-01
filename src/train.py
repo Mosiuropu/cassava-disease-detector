@@ -61,6 +61,10 @@ class TransformedDataset(datasets.ImageFolder):
             image = np.stack([image] * 3, axis=-1)
         if self.transform:
             image = self.transform(image=image)["image"]
+        if isinstance(image, np.ndarray):
+            # Albumentations returns HWC numpy arrays (Normalize does not
+            # transpose). PyTorch models need CHW float tensors.
+            image = torch.from_numpy(image).permute(2, 0, 1).float().contiguous()
         return image, label
 
 

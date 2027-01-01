@@ -92,8 +92,11 @@ class CassavaPredictor:
         print(f"   Device: {self.device} | Classes: {self.num_classes}")
 
     def _to_tensor(self, img_np: np.ndarray) -> torch.Tensor:
-        augmented = self.transform(image=img_np)
-        return augmented["image"].unsqueeze(0).to(self.device)
+        augmented = self.transform(image=img_np)["image"]
+        if isinstance(augmented, np.ndarray):
+            # Albumentations returns HWC numpy arrays; models need CHW.
+            augmented = torch.from_numpy(augmented).permute(2, 0, 1).float().contiguous()
+        return augmented.unsqueeze(0).to(self.device)
 
     @torch.no_grad()
     def predict(self, image: Image.Image, top_k: int = 3) -> list:

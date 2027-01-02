@@ -34,7 +34,25 @@ The dataset is not balanced. `cmd` holds about 61% of the images. The training c
 
 ## 📊 Accuracy and precision
 
-**No model has been trained from this repo yet. So there is no measured precision of our own today.**
+**First training run is done** — Kaggle GPU (T4), 5 epochs, EfficientNet-B0. Measured on the held-out test split (2,141 images, never seen in training):
+
+| Metric | Value |
+|--------|-------|
+| Accuracy | **85.1%** |
+| Macro F1 | **0.753** |
+| Weighted F1 | 0.854 |
+
+**Per-class precision and recall** (full data in [`results/metrics.json`](results/metrics.json)):
+
+| Class | Precision | Recall |
+|-------|-----------|--------|
+| CBB (bacterial blight) | 0.56 | 0.69 |
+| CBSD (brown streak) | 0.72 | 0.83 |
+| CGM (green mottle) | 0.74 | 0.83 |
+| CMD (mosaic) | 0.96 | 0.92 |
+| Healthy | 0.72 | 0.62 |
+
+The macro F1 target (≥0.75) is met. The accuracy target (≥88%) is not met yet; the first run used only 5 epochs, so longer training is the next step.
 
 Third-party results on the **same dataset** (public Kaggle competition 2020/21):
 
@@ -44,7 +62,7 @@ Third-party results on the **same dataset** (public Kaggle competition 2020/21):
 | Single EfficientNet-B0/B3 fold | ~85-89% accuracy | Public competition write-ups |
 | **Our target** | **≥88% accuracy, macro F1 ≥0.75** | Goal for the first training run |
 
-Per-class precision changes a lot between classes (CMD is easy because it has many photos; CBB is hard because it has few). The training script writes a full per-class report to `results/classification_report.txt`. After the first training run, the real numbers will be added here.
+Per-class precision changes a lot between classes (CMD is easy because it has many photos; CBB is hard because it has few). The training script writes the full per-class report to `results/metrics.json` and `results/classification_report.txt`.
 
 **The app always shows a confidence score.** If the top score is under 70%, the app says "not sure" and advises asking a local expert.
 
@@ -91,8 +109,8 @@ python app/app.py
 
 ## 🗺️ Roadmap
 
-- [ ] First training run on Kaggle GPU (target ≥88% accuracy)
-- [ ] Publish measured per-class precision in this README
+- [x] First training run on Kaggle GPU (5 epochs, 85.1% accuracy)
+- [x] Publish measured per-class precision in this README
 - [ ] Deploy the app on Hugging Face Spaces
 - [ ] Add local (Bangladesh) cassava photos for validation
 - [ ] Extend to pests (whitefly, mealybug, mites) with the AgML dataset

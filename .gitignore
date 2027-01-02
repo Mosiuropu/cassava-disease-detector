@@ -4,10 +4,11 @@ data/
 *.zip
 
 # Model weights (large)
-models/
+models/*
 *.pth
 *.pt
 *.onnx
+!models/best_model.pth
 
 # Python
 __pycache__/
@@ -21,7 +22,8 @@ venv/
 
 # Test and build artifacts
 .pytest_cache/
-results/
+results/*
+!results/metrics.json
 _site/
 dist/
 build/
